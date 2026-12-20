@@ -55,6 +55,11 @@ export function pineconeConfigured() {
 export function envStatus() {
   return {
     provider: answerProvider(),
+    answerModel: answerProvider() === 'groq'
+      ? config.answer.groqModel
+      : answerProvider() === 'ollama'
+        ? config.answer.ollamaModel
+        : 'extractive',
     pineconeConfigured: pineconeConfigured(),
     pineconeIndex: config.pinecone.indexName,
     pineconeNamespace: config.pinecone.namespace,

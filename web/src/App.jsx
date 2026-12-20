@@ -25,7 +25,7 @@ export default function App() {
   }, []);
 
   const providerLabel = {
-    groq: 'Groq · llama-3.3-70b',
+    groq: `Groq · ${health?.answerModel || 'نشط'}`,
     ollama: 'Ollama · محلي',
     extractive: 'استخراجي (بدون موديل)',
   }[health?.provider] || '…';

@@ -75,6 +75,9 @@ function Message({ message }) {
   );
 }
 
+/** Models sometimes wrap words in **markdown**; the chat renders plain text. */
+const cleanAnswer = (text) => String(text || '').replace(/\*\*/g, '').replace(/^#+\s*/gm, '');
+
 export default function Chat({ documentsVersion }) {
   const [mode, setMode] = useState('docs');
   const [messages, setMessages] = useState([]);
@@ -102,7 +105,7 @@ export default function Chat({ documentsVersion }) {
         ...current,
         {
           role: 'assistant',
-          content: response.answer,
+          content: cleanAnswer(response.answer),
           citations: response.citations,
           sources: response.sources,
           provider: response.provider,
