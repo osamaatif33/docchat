@@ -106,11 +106,39 @@ function extractiveAnswer(question, matches, lang) {
   return { answer: body, refused: false };
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** One Groq call, retried while the free tier's per-minute token budget refills. */
+async function groqChat(payload, attempts = 4) {
+  let lastError = '';
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const response = await fetch(config.answer.groqUrl, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${config.answer.groqApiKey}`,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(30000),
+    });
+    if (response.ok) {
+      const data = await response.json();
+      return (data.choices?.[0]?.message?.content || '').trim();
+    }
+    const detail = await response.text();
+    lastError = `Groq ${response.status}: ${detail.slice(0, 200)}`;
+    if (response.status !== 429 && response.status < 500) throw new Error(lastError);
+    const retryAfter = Number(response.headers.get('retry-after'));
+    await sleep(Math.min(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 8000, 20000));
+  }
+  throw new Error(lastError);
+}
+
 async function callGroq(question, matches, lang) {
-  const body = {
+  return groqChat({
     model: config.answer.groqModel,
     temperature: 0,
-    max_tokens: 500,
+    max_tokens: 400,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT[lang] },
       {
@@ -118,22 +146,7 @@ async function callGroq(question, matches, lang) {
         content: `المقاطع المتاحة:\n${buildContextBlock(matches, lang)}\n\nالسؤال: ${question}`,
       },
     ],
-  };
-  const response = await fetch(config.answer.groqUrl, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${config.answer.groqApiKey}`,
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(30000),
   });
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`Groq ${response.status}: ${detail.slice(0, 200)}`);
-  }
-  const data = await response.json();
-  return (data.choices?.[0]?.message?.content || '').trim();
 }
 
 async function callOllama(question, matches, lang) {
@@ -242,29 +255,15 @@ Rules:
 };
 
 async function callGroqFree(question, lang) {
-  const response = await fetch(config.answer.groqUrl, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${config.answer.groqApiKey}`,
-    },
-    body: JSON.stringify({
-      model: config.answer.groqModel,
-      temperature: 0.3,
-      max_tokens: 500,
-      messages: [
-        { role: 'system', content: FREE_SYSTEM_PROMPT[lang] },
-        { role: 'user', content: question },
-      ],
-    }),
-    signal: AbortSignal.timeout(30000),
+  return groqChat({
+    model: config.answer.groqModel,
+    temperature: 0.3,
+    max_tokens: 400,
+    messages: [
+      { role: 'system', content: FREE_SYSTEM_PROMPT[lang] },
+      { role: 'user', content: question },
+    ],
   });
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`Groq ${response.status}: ${detail.slice(0, 200)}`);
-  }
-  const data = await response.json();
-  return (data.choices?.[0]?.message?.content || '').trim();
 }
 
 async function callOllamaFree(question, lang) {

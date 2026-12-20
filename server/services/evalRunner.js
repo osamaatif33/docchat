@@ -44,12 +44,18 @@ export async function runEvaluation(options = {}) {
   });
 
   const results = [];
+  const pauseMs = Number(options.pauseMs ?? process.env.EVAL_PAUSE_MS ?? 9000);
   try {
     for (const question of questions) {
+      if (results.length && pauseMs > 0) {
+        // Groq's free tier meters tokens per minute: space the questions out so the
+        // evaluation measures the model, not the rate limiter.
+        await new Promise((resolve) => setTimeout(resolve, pauseMs));
+      }
       const { matches } = await retrieve(question.question, { topK });
       const answer = await answerQuestion(question.question, matches, {
         provider: options.provider,
-        contextCount: 5,
+        contextCount: 3,
       });
       const retrieval = evaluateRetrieval(matches, question);
       const answerScore = evaluateAnswer(answer, question);

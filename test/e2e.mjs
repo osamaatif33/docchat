@@ -17,6 +17,7 @@ process.env.PINECONE_INDEX = 'ai-agent';
 process.env.PINECONE_NAMESPACE = 'docchat';
 delete process.env.GROQ_API_KEY;
 delete process.env.OLLAMA_BASE_URL;
+process.env.EVAL_PAUSE_MS = '0';
 
 const { connectDb, disconnectDb } = await import('../server/db.js');
 const { DocumentModel } = await import('../server/models/Document.js');
