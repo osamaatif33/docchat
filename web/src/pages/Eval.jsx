@@ -20,7 +20,14 @@ export default function Eval({ health }) {
 
   useEffect(() => {
     api.evalQuestions().then((data) => setQuestions(data.questions)).catch(() => {});
-    api.evalRuns().then((data) => setRuns(data.runs)).catch(() => {});
+    api.evalRuns()
+      .then((data) => {
+        setRuns(data.runs);
+        // Show the last finished run on load, so the numbers survive a page refresh.
+        const last = (data.runs || []).find((item) => item.status === 'done' && item.metrics);
+        if (last) setRun((current) => current || last);
+      })
+      .catch(() => {});
   }, []);
 
   const start = async () => {
@@ -74,7 +81,7 @@ export default function Eval({ health }) {
         </div>
       </div>
 
-      {run && (
+      {run && run.results?.length > 0 && (
         <div className="card">
           <div className="card-head">
             <h3>نتيجة آخر تشغيل</h3>
