@@ -1,13 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 
-const SUGGESTIONS = [
-  'كام مدة الاختبار للعامل الجديد؟',
-  'إيه غرامة التأخير في سداد الإيجار؟',
-  'نسبة التوفر المضمونة في اتفاقية مستوى الخدمة كام؟',
-  'What notice period applies for termination for convenience?',
-  'How long do the confidentiality obligations survive?',
-];
+const SUGGESTIONS = {
+  docs: [
+    'كام مدة الاختبار للعامل الجديد؟',
+    'إيه غرامة التأخير في سداد الإيجار؟',
+    'نسبة التوفر المضمونة في اتفاقية مستوى الخدمة كام؟',
+    'What notice period applies for termination for convenience?',
+    'How long do the confidentiality obligations survive?',
+  ],
+  free: [
+    'إيه الفرق بين RAG والـfine-tuning؟',
+    'اشرحلي إيه هو الـembedding في سطرين.',
+    'What is cosine similarity?',
+  ],
+};
 
 const PROVIDER_LABEL = {
   groq: 'Groq',
@@ -23,6 +30,9 @@ function Message({ message }) {
     <div className={`message ${isUser ? 'user' : 'assistant'}`}>
       <div className="bubble">
         <div className="bubble-text">{message.content}</div>
+        {!isUser && message.mode === 'free' && (
+          <div className="free-notice">🌐 إجابة من معرفة الموديل العامة — مش من مستنداتك، ومفيش مراجع.</div>
+        )}
         {!isUser && message.citations?.length > 0 && (
           <div className="citations">
             {message.citations.map((citation, index) => (
@@ -66,6 +76,7 @@ function Message({ message }) {
 }
 
 export default function Chat({ documentsVersion }) {
+  const [mode, setMode] = useState('docs');
   const [messages, setMessages] = useState([]);
   const [question, setQuestion] = useState('');
   const [conversationId, setConversationId] = useState(null);
@@ -85,7 +96,7 @@ export default function Chat({ documentsVersion }) {
     setMessages((current) => [...current, { role: 'user', content: value }]);
     setLoading(true);
     try {
-      const response = await api.ask(value, conversationId);
+      const response = await api.ask(value, conversationId, mode);
       setConversationId(response.conversationId);
       setMessages((current) => [
         ...current,
@@ -97,6 +108,7 @@ export default function Chat({ documentsVersion }) {
           provider: response.provider,
           latencyMs: response.latencyMs,
           refused: response.refused,
+          mode: response.mode,
         },
       ]);
     } catch (cause) {
@@ -112,8 +124,9 @@ export default function Chat({ documentsVersion }) {
         <div>
           <h2>المحادثة</h2>
           <p className="muted">
-            اسأل بالعربي أو بالإنجليزي — الإجابة تطلع بنفس لغة السؤال، ومعاها اسم الملف ورقم الصفحة.
-            لو الإجابة مش في المستندات هيقولك كده بدل ما يخترع.
+            {mode === 'docs'
+              ? 'اسأل بالعربي أو بالإنجليزي — الإجابة تطلع بنفس لغة السؤال، ومعاها اسم الملف ورقم الصفحة. لو الإجابة مش في المستندات هيقولك كده بدل ما يخترع.'
+              : 'المود الحر: الإجابة من معرفة الموديل العامة، مش من مستنداتك، ومفيش مراجع ولا صفحات. مناسب للأسئلة العامة والمفاهيم.'}
           </p>
         </div>
         {messages.length > 0 && (
@@ -127,13 +140,30 @@ export default function Chat({ documentsVersion }) {
       </div>
 
       <div className="chat-card">
+        <div className="mode-switch" role="tablist" aria-label="مصدر الإجابة">
+          <button
+            className={`mode-btn ${mode === 'docs' ? 'active' : ''}`}
+            onClick={() => { setMode('docs'); setMessages([]); setConversationId(null); }}
+          >
+            📄 مستنداتي
+          </button>
+          <button
+            className={`mode-btn ${mode === 'free' ? 'active' : ''}`}
+            onClick={() => { setMode('free'); setMessages([]); setConversationId(null); }}
+          >
+            🌐 اسأل بحري
+          </button>
+          <span className="mode-hint muted">
+            {mode === 'docs' ? 'إجابة موثقة من ملفاتك' : 'إجابة من معرفة الموديل — مش من ملفاتك'}
+          </span>
+        </div>
         <div className="messages">
           {messages.length === 0 && (
             <div className="empty-chat">
               <h3>اسأل عن أي حاجة في مستنداتك</h3>
               <p className="muted">جرّب أحد الأسئلة دي:</p>
               <div className="suggestions">
-                {SUGGESTIONS.map((suggestion) => (
+                {SUGGESTIONS[mode].map((suggestion) => (
                   <button key={suggestion} className="suggestion" onClick={() => ask(suggestion)}>
                     {suggestion}
                   </button>

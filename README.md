@@ -30,6 +30,9 @@ No OpenAI key is used anywhere. Pinecone stores **text**, not vectors: the app c
 
 - **Upload** one or many PDFs; each page is extracted, repaired for Arabic PDF artefacts, chunked
   and indexed with `docId`, `page`, `chunkIndex` metadata.
+- **Two answer modes.** `مستنداتي` (default) answers only from your documents, with citations and a
+  refusal when the answer is not there. `اسأل بحري` answers from the model's own general knowledge,
+  labelled in the UI as not coming from your files, with no citations.
 - **Ask in Arabic or English** — the answer follows the language of the question, and so do the
   citations (`اسم الملف — صفحة N` / `file — page N`).
 - **Citations** are returned as structured data (file, page, score, snippet) and rendered as chips
@@ -94,7 +97,7 @@ quality.
 | `POST` | `/api/documents` | upload a PDF (`multipart/form-data`, field `file`) |
 | `DELETE` | `/api/documents/:id` | delete document, chunks and vectors |
 | `POST` | `/api/documents/seed` | index the demo documents (`?reset=1` to re-index) |
-| `POST` | `/api/chat` | `{ question, conversationId? }` → answer + citations + retrieved chunks |
+| `POST` | `/api/chat` | `{ question, conversationId?, mode? }` → answer + citations + retrieved chunks; `mode: "free"` answers from general knowledge with no retrieval |
 | `GET` | `/api/eval/questions` | the 30 evaluation questions |
 | `POST` | `/api/eval/run` | run the evaluation, returns metrics + per-question results |
 | `GET` | `/api/eval/runs` | previous runs |

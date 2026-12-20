@@ -1,7 +1,7 @@
 import express from 'express';
 import { ConversationModel } from '../models/Conversation.js';
 import { retrieve, uniqueSources } from '../services/retriever.js';
-import { answerQuestion } from '../services/answerer.js';
+import { answerQuestion, answerFromKnowledge } from '../services/answerer.js';
 import { detectLanguage } from '../services/text.js';
 
 const router = express.Router();
@@ -39,8 +39,40 @@ router.post('/', async (req, res) => {
   if (!question) return res.status(400).json({ error: 'السؤال مطلوب.' });
   const topK = Number(req.body?.topK) || undefined;
   const lang = detectLanguage(question);
+  const chatMode = req.body?.mode === 'free' ? 'free' : 'docs';
 
   try {
+    if (chatMode === 'free') {
+      const answer = await answerFromKnowledge(question, { lang });
+      let conversation = req.body?.conversationId
+        ? await ConversationModel.findById(req.body.conversationId)
+        : null;
+      if (!conversation) conversation = new ConversationModel({ title: question.slice(0, 70) });
+      conversation.messages.push({ role: 'user', content: question });
+      conversation.messages.push({
+        role: 'assistant',
+        content: answer.answer,
+        citations: [],
+        provider: answer.provider,
+        refused: false,
+        latencyMs: answer.latencyMs,
+      });
+      await conversation.save();
+      return res.json({
+        conversationId: conversation._id,
+        answer: answer.answer,
+        provider: answer.provider,
+        lang,
+        mode: 'free',
+        refused: false,
+        latencyMs: answer.latencyMs,
+        retrievalMs: 0,
+        searchMode: 'none',
+        citations: [],
+        sources: [],
+      });
+    }
+
     const { matches, retrievalMs, mode } = await retrieve(question, { topK });
     const answer = await answerQuestion(question, matches, { lang });
     // A refusal carries no citation: nothing was quoted from the documents.
@@ -76,6 +108,7 @@ router.post('/', async (req, res) => {
       answer: answer.answer,
       provider: answer.provider,
       lang,
+      mode: 'docs',
       refused: answer.refused,
       latencyMs: answer.latencyMs,
       retrievalMs,

@@ -228,4 +228,103 @@ export async function answerQuestion(question, matches, options = {}) {
   };
 }
 
+const FREE_SYSTEM_PROMPT = {
+  ar: `أنت مساعد عام. أجب على السؤال من معرفتك العامة فقط.
+قواعد:
+1. مفيش مستندات مسترجعة في المود ده، فمتقولش إنك قرأت ملفات المستخدم ومتضيفش أي مراجع.
+2. لو السؤال عن معلومة حديثة أو متغيرة (أسعار، مواعيد، أخبار) نبه إنك مش متأكد ومتأكدش الرقم.
+3. اكتب بنفس لغة السؤال، باختصار ووضوح، في 4 أسطر كحد أقصى.`,
+  en: `You are a general assistant. Answer from your own general knowledge only.
+Rules:
+1. No documents are retrieved in this mode: never claim you read the user's files and never add citations.
+2. For facts that change over time (prices, schedules, news) say you may be out of date instead of asserting.
+3. Answer in the language of the question, clearly and briefly, at most 4 sentences.`,
+};
+
+async function callGroqFree(question, lang) {
+  const response = await fetch(config.answer.groqUrl, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${config.answer.groqApiKey}`,
+    },
+    body: JSON.stringify({
+      model: config.answer.groqModel,
+      temperature: 0.3,
+      max_tokens: 500,
+      messages: [
+        { role: 'system', content: FREE_SYSTEM_PROMPT[lang] },
+        { role: 'user', content: question },
+      ],
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Groq ${response.status}: ${detail.slice(0, 200)}`);
+  }
+  const data = await response.json();
+  return (data.choices?.[0]?.message?.content || '').trim();
+}
+
+async function callOllamaFree(question, lang) {
+  const response = await fetch(`${config.answer.ollamaBaseUrl}/api/chat`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: config.answer.ollamaModel,
+      stream: false,
+      options: { temperature: 0.3 },
+      messages: [
+        { role: 'system', content: FREE_SYSTEM_PROMPT[lang] },
+        { role: 'user', content: question },
+      ],
+    }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!response.ok) throw new Error(`Ollama ${response.status}`);
+  const data = await response.json();
+  return (data.message?.content || '').trim();
+}
+
+/**
+ * Free mode: answer from the model's own knowledge, with no retrieval and no citations.
+ * Returns provider 'none' when no model is configured, so the UI can say so plainly.
+ */
+export async function answerFromKnowledge(question, options = {}) {
+  const lang = options.lang || detectLanguage(question);
+  const provider = options.provider || answerProvider();
+  const started = Date.now();
+  let answer = '';
+  let usedProvider = provider;
+  let error = '';
+
+  if (provider === 'groq') {
+    try {
+      answer = await callGroqFree(question, lang);
+    } catch (cause) {
+      error = cause.message;
+      usedProvider = 'none';
+    }
+  } else if (provider === 'ollama') {
+    try {
+      answer = await callOllamaFree(question, lang);
+    } catch (cause) {
+      error = cause.message;
+      usedProvider = 'none';
+    }
+  } else {
+    usedProvider = 'none';
+  }
+
+  if (!answer) {
+    answer = lang === 'ar'
+      ? 'المود الحر محتاج موديل لغوي. ضيف GROQ_API_KEY أو OLLAMA_BASE_URL في الإعدادات عشان يشتغل.'
+      : 'Free mode needs a language model. Set GROQ_API_KEY or OLLAMA_BASE_URL to enable it.';
+    usedProvider = 'none';
+  }
+
+  return { answer, provider: usedProvider, lang, mode: 'free', refused: false, latencyMs: Date.now() - started, error };
+}
+
 export { REFUSAL };

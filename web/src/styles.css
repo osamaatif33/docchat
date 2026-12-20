@@ -178,3 +178,9 @@ button { font-family: inherit; cursor: pointer; }
   .bubble { max-width: 92%; }
   .status { width: 100%; margin-inline-start: 0; }
 }
+
+.mode-switch { display: flex; align-items: center; gap: 8px; padding: 12px 16px 0; }
+.mode-btn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.mode-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.mode-hint { margin-inline-start: auto; font-size: 12px; }
+.free-notice { margin-top: 10px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px; padding: 6px 10px; font-size: 12px; }
