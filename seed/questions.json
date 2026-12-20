@@ -1,0 +1,335 @@
+{
+  "questions": [
+    {
+      "qid": "AR-01",
+      "lang": "ar",
+      "expectedDocument": "لائحة تنظيم العمل",
+      "anchor": "مدة الاختبار",
+      "keywords": [
+        "60",
+        "90"
+      ],
+      "question": "كام مدة الاختبار للعامل الجديد وهل ممكن تتمد؟",
+      "referenceAnswer": "60 يوماً وقابلة للمد إلى 90 يوماً بموافقة كتابية."
+    },
+    {
+      "qid": "AR-02",
+      "lang": "ar",
+      "expectedDocument": "لائحة تنظيم العمل",
+      "anchor": "40 ساعة",
+      "keywords": [
+        "40",
+        "الأحد",
+        "الخميس"
+      ],
+      "question": "إيه ساعات العمل الرسمية وإيه أيام الأسبوع؟",
+      "referenceAnswer": "40 ساعة أسبوعياً من الأحد إلى الخميس."
+    },
+    {
+      "qid": "AR-03",
+      "lang": "ar",
+      "expectedDocument": "لائحة تنظيم العمل",
+      "anchor": "21 يوماً",
+      "keywords": [
+        "21"
+      ],
+      "question": "كام يوم إجازة سنوية بعد سنة خدمة؟",
+      "referenceAnswer": "21 يوماً مدفوعة الأجر."
+    },
+    {
+      "qid": "AR-04",
+      "lang": "ar",
+      "expectedDocument": "لائحة تنظيم العمل",
+      "anchor": "إجازة الوضع",
+      "keywords": [
+        "90"
+      ],
+      "question": "كام مدة إجازة الوضع للعاملة؟",
+      "referenceAnswer": "90 يوماً مدفوعة الأجر بالكامل."
+    },
+    {
+      "qid": "AR-05",
+      "lang": "ar",
+      "expectedDocument": "لائحة تنظيم العمل",
+      "anchor": "1200",
+      "keywords": [
+        "1200"
+      ],
+      "question": "قد إيه بدل المواصلات الشهري؟",
+      "referenceAnswer": "1200 جنيه مصري شهرياً."
+    },
+    {
+      "qid": "AR-06",
+      "lang": "ar",
+      "expectedDocument": "لائحة تنظيم العمل",
+      "anchor": "75%",
+      "keywords": [
+        "75"
+      ],
+      "question": "الشركة بتتحمل كام في المية من التأمين الطبي للعامل؟",
+      "referenceAnswer": "75% من قيمة وثيقة التأمين الطبي."
+    },
+    {
+      "qid": "AR-07",
+      "lang": "ar",
+      "expectedDocument": "لائحة تنظيم العمل",
+      "anchor": "الاستقالة",
+      "keywords": [
+        "30"
+      ],
+      "question": "مدة إخطار الاستقالة قد إيه؟",
+      "referenceAnswer": "30 يوماً من تاريخ تقديمها."
+    },
+    {
+      "qid": "AR-08",
+      "lang": "ar",
+      "expectedDocument": "عقد إيجار وحدة سكنية",
+      "anchor": "6500",
+      "keywords": [
+        "6500",
+        "13000"
+      ],
+      "question": "الإيجار الشهري كام والتأمين كام؟",
+      "referenceAnswer": "الإيجار 6500 جنيه شهرياً والتأمين 13000 جنيه."
+    },
+    {
+      "qid": "AR-09",
+      "lang": "ar",
+      "expectedDocument": "عقد إيجار وحدة سكنية",
+      "anchor": "1 مارس 2026",
+      "keywords": [
+        "سنتان",
+        "مارس"
+      ],
+      "question": "مدة الإيجار قد إيه وبيبدأ من إمتى؟",
+      "referenceAnswer": "سنتان تبدأ من 1 مارس 2026."
+    },
+    {
+      "qid": "AR-10",
+      "lang": "ar",
+      "expectedDocument": "عقد إيجار وحدة سكنية",
+      "anchor": "2%",
+      "keywords": [
+        "2%"
+      ],
+      "question": "إيه غرامة التأخير في سداد الإيجار؟",
+      "referenceAnswer": "غرامة تأخير 2% شهرياً من قيمة القسط المتأخر."
+    },
+    {
+      "qid": "AR-11",
+      "lang": "ar",
+      "expectedDocument": "سياسة الخصوصية",
+      "anchor": "5 سنوات",
+      "keywords": [
+        "5"
+      ],
+      "question": "مدة الاحتفاظ بسجلات المعاملات المالية كام سنة؟",
+      "referenceAnswer": "5 سنوات."
+    },
+    {
+      "qid": "AR-12",
+      "lang": "ar",
+      "expectedDocument": "سياسة الخصوصية",
+      "anchor": "30 يوماً من حذف",
+      "keywords": [
+        "30"
+      ],
+      "question": "بيانات المحتوى بتتحذف بعد قد إيه؟",
+      "referenceAnswer": "خلال 30 يوماً من الحذف أو إغلاق الحساب."
+    },
+    {
+      "qid": "AR-13",
+      "lang": "ar",
+      "expectedDocument": "اتفاقية مستوى الخدمة",
+      "anchor": "99.5%",
+      "keywords": [
+        "99.5"
+      ],
+      "question": "نسبة التوفر المضمونة في اتفاقية مستوى الخدمة كام؟",
+      "referenceAnswer": "99.5% شهرياً."
+    },
+    {
+      "qid": "AR-14",
+      "lang": "ar",
+      "expectedDocument": "اتفاقية مستوى الخدمة",
+      "anchor": "30 دقيقة",
+      "keywords": [
+        "30"
+      ],
+      "question": "زمن الاستجابة للبلاغات الحرجة كام؟",
+      "referenceAnswer": "30 دقيقة."
+    },
+    {
+      "qid": "AR-15",
+      "lang": "ar",
+      "expectedDocument": "سياسة أمن المعلومات",
+      "anchor": "ساعة واحدة",
+      "keywords": [
+        "ساعة"
+      ],
+      "question": "لازم أبلّغ عن فقدان جهاز العمل خلال قد إيه؟",
+      "referenceAnswer": "خلال ساعة واحدة من اكتشاف الواقعة."
+    },
+    {
+      "qid": "AR-17",
+      "lang": "ar",
+      "expectedDocument": "",
+      "answerable": false,
+      "keywords": [],
+      "question": "كام فرع للشركة في الإسكندرية؟",
+      "referenceAnswer": "غير موجود في المستندات."
+    },
+    {
+      "qid": "EN-01",
+      "lang": "en",
+      "expectedDocument": "Software Development Services Agreement",
+      "anchor": "480,000",
+      "keywords": [
+        "480,000"
+      ],
+      "question": "What is the total fixed fee for the project?",
+      "referenceAnswer": "480,000 Egyptian pounds."
+    },
+    {
+      "qid": "EN-02",
+      "lang": "en",
+      "expectedDocument": "Software Development Services Agreement",
+      "anchor": "21 days",
+      "keywords": [
+        "21"
+      ],
+      "question": "How many days does the client have to pay an invoice?",
+      "referenceAnswer": "21 days from receipt."
+    },
+    {
+      "qid": "EN-03",
+      "lang": "en",
+      "expectedDocument": "Software Development Services Agreement",
+      "anchor": "90 days",
+      "keywords": [
+        "90"
+      ],
+      "question": "How long is the warranty period after final acceptance?",
+      "referenceAnswer": "90 days."
+    },
+    {
+      "qid": "EN-04",
+      "lang": "en",
+      "expectedDocument": "Software Development Services Agreement",
+      "anchor": "16 weeks",
+      "keywords": [
+        "16"
+      ],
+      "question": "How long does the project run?",
+      "referenceAnswer": "16 weeks from the effective date."
+    },
+    {
+      "qid": "EN-05",
+      "lang": "en",
+      "expectedDocument": "Software Development Services Agreement",
+      "anchor": "10 business days",
+      "keywords": [
+        "10"
+      ],
+      "question": "How long does the client have to review each milestone?",
+      "referenceAnswer": "10 business days."
+    },
+    {
+      "qid": "EN-06",
+      "lang": "en",
+      "expectedDocument": "Software Development Services Agreement",
+      "anchor": "45 days",
+      "keywords": [
+        "45"
+      ],
+      "question": "What notice period applies for termination for convenience?",
+      "referenceAnswer": "45 days written notice."
+    },
+    {
+      "qid": "EN-07",
+      "lang": "en",
+      "expectedDocument": "Software Development Services Agreement",
+      "anchor": "12 months",
+      "keywords": [
+        "12"
+      ],
+      "question": "What is the cap on the provider's total liability?",
+      "referenceAnswer": "The fees paid in the 12 months preceding the claim."
+    },
+    {
+      "qid": "EN-08",
+      "lang": "en",
+      "expectedDocument": "Software Development Services Agreement",
+      "anchor": "1.5%",
+      "keywords": [
+        "1.5"
+      ],
+      "question": "What interest applies to late payments?",
+      "referenceAnswer": "1.5% per month."
+    },
+    {
+      "qid": "EN-09",
+      "lang": "en",
+      "expectedDocument": "Non-Disclosure",
+      "anchor": "5 years",
+      "keywords": [
+        "5"
+      ],
+      "question": "How long do the confidentiality obligations survive after termination?",
+      "referenceAnswer": "5 years after termination."
+    },
+    {
+      "qid": "EN-10",
+      "lang": "en",
+      "expectedDocument": "Non-Disclosure",
+      "anchor": "2 years",
+      "keywords": [
+        "2"
+      ],
+      "question": "How long does the NDA itself last?",
+      "referenceAnswer": "2 years from the effective date."
+    },
+    {
+      "qid": "EN-11",
+      "lang": "en",
+      "expectedDocument": "Non-Disclosure",
+      "anchor": "14 days",
+      "keywords": [
+        "14"
+      ],
+      "question": "Within how many days must confidential material be returned or destroyed?",
+      "referenceAnswer": "14 days."
+    },
+    {
+      "qid": "EN-12",
+      "lang": "en",
+      "expectedDocument": "Non-Disclosure",
+      "anchor": "Egyptian law",
+      "keywords": [
+        "Egypt"
+      ],
+      "question": "Which law governs the NDA?",
+      "referenceAnswer": "Egyptian law, with the courts of Cairo having exclusive jurisdiction."
+    },
+    {
+      "qid": "EN-13",
+      "lang": "en",
+      "expectedDocument": "عقد إيجار وحدة سكنية",
+      "anchor": "6500",
+      "keywords": [
+        "6500"
+      ],
+      "question": "What is the monthly rent of the apartment?",
+      "referenceAnswer": "6500 EGP per month."
+    },
+    {
+      "qid": "EN-14",
+      "lang": "en",
+      "expectedDocument": "",
+      "answerable": false,
+      "keywords": [],
+      "question": "How many employees does the provider have?",
+      "referenceAnswer": "Not found in the documents."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "documents": [
+    { "file": "01-laihat-tanzim-alamal.pdf", "name": "لائحة تنظيم العمل الداخلية - شركة النيل للتقنية.pdf", "lang": "ar" },
+    { "file": "02-aqd-igar-wahda-sakania.pdf", "name": "عقد إيجار وحدة سكنية - برج النخيل.pdf", "lang": "ar" },
+    { "file": "03-siyasat-alkhososiya.pdf", "name": "سياسة الخصوصية وحماية البيانات.pdf", "lang": "ar" },
+    { "file": "04-itifaqiyat-mustawa-alkhadma.pdf", "name": "اتفاقية مستوى الخدمة - الشروق للتجارة.pdf", "lang": "ar" },
+    { "file": "05-siyasat-amn-alma3lomat.pdf", "name": "سياسة أمن المعلومات وقواعد الاستخدام المقبول.pdf", "lang": "ar" },
+    { "file": "06-software-services-agreement.pdf", "name": "Software Development Services Agreement - NTS-2026-118.pdf", "lang": "en" },
+    { "file": "07-nda-confidentiality.pdf", "name": "Non-Disclosure and Confidentiality Agreement - NDA-2026-07.pdf", "lang": "en" }
+  ]
+}

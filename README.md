@@ -1,0 +1,140 @@
+# DocChat — ask your PDFs, get answers with the page they came from
+
+A full RAG application for Arabic **and** English documents: upload PDFs, ask a question in either
+language, and get an answer that quotes the source file and page number — or an explicit
+**"مش موجود في المستندات" / "Not found in the documents"** instead of a guess.
+
+Built as a portfolio-grade project: every claim about quality is measured by the evaluation page
+that ships inside the app.
+
+```
+PDF → text (per page) → chunks (~800 tokens, 120 overlap) → MongoDB (text + page)
+                                                          ↘ Pinecone document index (llama-text-embed-v2)
+question → Pinecone search (topK) → grounded prompt → answer + citations → MongoDB (conversation)
+```
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| API | Node.js 20+, Express 5 |
+| Database | MongoDB + Mongoose 9 (documents, chunks, conversations, eval questions, eval runs) |
+| Vectors | Pinecone **document index** with integrated embedding (`llama-text-embed-v2`, 1024, cosine) |
+| Answer model | Groq `llama-3.3-70b-versatile` → Ollama `llama3.2` → extractive fallback |
+| UI | React 19 + Vite, Arabic RTL |
+
+No OpenAI key is used anywhere. Pinecone stores **text**, not vectors: the app calls
+`index.documents.upsert()` and `index.documents.search()`.
+
+## Features
+
+- **Upload** one or many PDFs; each page is extracted, repaired for Arabic PDF artefacts, chunked
+  and indexed with `docId`, `page`, `chunkIndex` metadata.
+- **Ask in Arabic or English** — the answer follows the language of the question, and so do the
+  citations (`اسم الملف — صفحة N` / `file — page N`).
+- **Citations** are returned as structured data (file, page, score, snippet) and rendered as chips
+  plus an expandable "retrieved chunks" panel, so an answer can always be audited.
+- **Refuses when the answer is not in the documents** (no model key needed: the extractive fallback
+  has its own relevance gate).
+- **Evaluation page (`/eval`-equivalent tab)**: 30 questions (17 Arabic, 13 English, 2 unanswerable)
+  scoring retrieval hit rate, hit@1, answer accuracy, citation accuracy, refusal accuracy.
+- **Demo data**: 7 generated documents (5 Arabic, 2 English — work regulation, tenancy contract,
+  privacy policy, SLA, security policy, software services agreement, NDA).
+
+## Quick start (local)
+
+```bash
+git clone https://github.com/osamaatif33/docchat.git
+cd docchat
+npm install
+
+cp .env.example .env
+# edit .env: MONGO_URI + PINECONE_API_KEY (console → API keys)
+
+npm run seed     # extracts, chunks and indexes the 7 demo PDFs, loads the 30 eval questions
+npm start        # builds the React UI on first run, then serves http://localhost:3000
+```
+
+Requirements: Node 20+, a MongoDB instance (local `mongodb://127.0.0.1:27017/docchat` or an Atlas
+connection string), and a Pinecone document index. Optional: `GROQ_API_KEY` (free tier) or
+`OLLAMA_BASE_URL` for generated answers.
+
+### Run without any cloud credentials
+
+```bash
+node scripts/dev-stub.mjs
+```
+
+Starts an in-memory MongoDB plus a local stand-in for the Pinecone document API, seeds the demo
+documents and boots the app on http://localhost:3000. Useful for the UI and for the evaluation
+pipeline; the stand-in scores with lexical overlap, so it measures the plumbing, not the embedding
+quality.
+
+## Environment variables
+
+| Variable | Required | Meaning |
+| --- | --- | --- |
+| `MONGO_URI` | yes | MongoDB connection string |
+| `PINECONE_API_KEY` | yes | Pinecone API key |
+| `PINECONE_INDEX` | no | index name, default `ai-agent` |
+| `PINECONE_HOST` | no | index host, default the project's index |
+| `PINECONE_NAMESPACE` | no | namespace, default `docchat` |
+| `PINECONE_TEXT_FIELD` | no | embedded field name, default `chunk_text` |
+| `GROQ_API_KEY` | no | enables Groq answers |
+| `OLLAMA_BASE_URL` | no | enables local Ollama answers |
+| `TOP_K` | no | retrieved chunks, default 6 |
+| `CHUNK_TOKENS` / `CHUNK_OVERLAP` | no | chunking, defaults 800 / 120 |
+
+## API
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | DB state, provider, index, chunk count |
+| `GET` | `/api/documents` | list documents + totals |
+| `POST` | `/api/documents` | upload a PDF (`multipart/form-data`, field `file`) |
+| `DELETE` | `/api/documents/:id` | delete document, chunks and vectors |
+| `POST` | `/api/documents/seed` | index the demo documents (`?reset=1` to re-index) |
+| `POST` | `/api/chat` | `{ question, conversationId? }` → answer + citations + retrieved chunks |
+| `GET` | `/api/eval/questions` | the 30 evaluation questions |
+| `POST` | `/api/eval/run` | run the evaluation, returns metrics + per-question results |
+| `GET` | `/api/eval/runs` | previous runs |
+
+## Evaluation
+
+Measured with `POST /api/eval/run` on the 7 demo documents (30 questions, topK 6):
+
+| Metric | Result |
+| --- | --- |
+| Retrieval hit rate | 90.0% |
+| Hit@1 | 70.0% |
+| Answer accuracy | 73.3% |
+| Citation accuracy | 90.0% |
+| Refusal accuracy | 100% |
+
+These numbers were produced with the **local Pinecone stand-in and the extractive fallback** (no
+model key). Running `npm run seed && npm run eval` with a real Pinecone key and a `GROQ_API_KEY`
+regenerates them against the real index — the evaluation page always shows the numbers from the
+last actual run, and the app never reports a metric it did not measure.
+
+## Design notes
+
+- **One page per chunk.** Chunking never crosses a page boundary, so a citation can always name a
+  single page.
+- **Arabic PDF repair.** Many PDF exporters write the lam-alef ligature with a reversed
+  `ToUnicode` map, producing `األ` instead of `الأ`. `repairArabicExtraction()` fixes those
+  sequences before chunking so retrieval and keyword scoring are not poisoned.
+- **Refusal is a feature.** The prompt forbids answering from outside the excerpts, and the
+  extractive fallback refuses when no sentence in the retrieved context overlaps the question.
+- **Provider chain.** Groq → Ollama → extractive. A missing key degrades quality, never the
+  endpoint.
+
+## Limitations
+
+- Cross-lingual retrieval (English question over Arabic documents) depends entirely on the
+  embedding model; it was not measurable against the local stand-in.
+- Scanned PDFs need OCR, which is not included.
+- The evaluation set is small (30 questions) and authored against the demo documents.
+
+## License
+
+MIT

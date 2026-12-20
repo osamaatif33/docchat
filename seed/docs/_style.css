@@ -1,0 +1,13 @@
+@page { size: A4; margin: 22mm 18mm; }
+body { font-family: "Noto Naskh Arabic", serif; direction: rtl; text-align: right; font-size: 12pt; line-height: 1.9; color: #111; }
+h1 { font-size: 20pt; margin: 0 0 4mm; color: #123; }
+h2 { font-size: 14pt; margin: 6mm 0 2mm; color: #234; border-bottom: 1px solid #ccd; padding-bottom: 1mm; }
+h3 { font-size: 12.5pt; margin: 4mm 0 1mm; }
+p { margin: 0 0 2.5mm; }
+.meta { color: #555; font-size: 10.5pt; margin-bottom: 6mm; }
+.page-break { page-break-before: always; }
+ol, ul { margin: 0 0 3mm; padding-right: 6mm; }
+li { margin-bottom: 1.5mm; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 11pt; }
+th, td { border: 1px solid #bbc; padding: 1.5mm 2mm; text-align: right; }
+th { background: #eef; }
