@@ -20,7 +20,7 @@ question → Pinecone search (topK) → grounded prompt → answer + citations �
 | API | Node.js 20+, Express 5 |
 | Database | MongoDB + Mongoose 9 (documents, chunks, conversations, eval questions, eval runs) |
 | Vectors | Pinecone **document index** with integrated embedding (`llama-text-embed-v2`, 1024, cosine) |
-| Answer model | Groq `llama-3.3-70b-versatile` → Ollama `llama3.2` → extractive fallback |
+| Answer model | Groq `openai/gpt-oss-120b` → Ollama `llama3.2` → extractive fallback |
 | UI | React 19 + Vite, Arabic RTL |
 
 No OpenAI key is used anywhere. Pinecone stores **text**, not vectors: the app calls
