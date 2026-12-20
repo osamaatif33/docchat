@@ -104,16 +104,27 @@ quality.
 
 ## Evaluation
 
-Measured with `npm run eval` (30 questions, topK 6) against the real Pinecone index and the real
-MongoDB database, using the extractive answerer (no model key configured):
+Measured with the evaluation run on the deployed app (30 questions, topK 6) against the real
+Pinecone index and the real MongoDB database. The same 30 questions, the same index, two answer
+providers:
 
-| Metric | Result |
-| --- | --- |
-| Retrieval hit rate | 93.3% |
-| Hit@1 | 70.0% |
-| Answer accuracy | 73.3% |
-| Citation accuracy | 93.3% |
-| Refusal accuracy | 100% |
+| Metric | Extractive (no model) | Groq `openai/gpt-oss-120b` |
+| --- | --- | --- |
+| Retrieval hit rate | 93.3% | 93.3% |
+| Hit@1 | 70.0% | 70.0% |
+| Answer accuracy | 73.3% | **90.0%** |
+| Citation accuracy | 93.3% | 93.3% |
+| Refusal accuracy | 100% | 100% |
+| Average answer latency | 107 ms | 515 ms |
+
+Retrieval does not depend on the answer provider, so those rows are identical by construction: the
+model changes the answer, not what is retrieved. Every one of the 30 answers in the Groq run came
+from Groq (no silent fallback to extractive).
+
+Groq's free tier meters tokens per minute, so the evaluation spaces its questions out
+(`EVAL_PAUSE_MS`, default 9s) and the Groq client retries on HTTP 429. Without that pacing the run
+measures the rate limiter instead of the model, and roughly a quarter of the answers fall back to
+the extractive answerer.
 
 The set is 16 Arabic and 14 English questions. The evaluation page in the app always shows the numbers of the last run it actually performed.
 
