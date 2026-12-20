@@ -101,20 +101,25 @@ quality.
 
 ## Evaluation
 
-Measured with `POST /api/eval/run` on the 7 demo documents (30 questions, topK 6):
+Measured with `npm run eval` (30 questions, topK 6) against the real Pinecone index and the real
+MongoDB database, using the extractive answerer (no model key configured):
 
 | Metric | Result |
 | --- | --- |
-| Retrieval hit rate | 90.0% |
+| Retrieval hit rate | 93.3% |
 | Hit@1 | 70.0% |
 | Answer accuracy | 73.3% |
-| Citation accuracy | 90.0% |
+| Citation accuracy | 93.3% |
 | Refusal accuracy | 100% |
 
-These numbers were produced with the **local Pinecone stand-in and the extractive fallback** (no
-model key). Running `npm run seed && npm run eval` with a real Pinecone key and a `GROQ_API_KEY`
-regenerates them against the real index — the evaluation page always shows the numbers from the
-last actual run, and the app never reports a metric it did not measure.
+The evaluation page in the app always shows the numbers of the last run it actually performed.
+
+**Cross-lingual retrieval (measured, not assumed).** The English question *"What is the monthly rent
+of the apartment?"* retrieves the correct Arabic lease chunk from the Arabic document — the
+multilingual embedding model handles the language gap. The extractive fallback then declines to
+answer, because it can only quote a sentence in the document's own language; a generated answer
+(Groq or Ollama) is what closes that gap. Retrieval: works across languages. Generation: needs a
+model.
 
 ## Design notes
 
