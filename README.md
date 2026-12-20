@@ -135,8 +135,8 @@ model.
 
 ## Limitations
 
-- Cross-lingual retrieval (English question over Arabic documents) depends entirely on the
-  embedding model; it was not measurable against the local stand-in.
+- Cross-lingual answers need a generation model: the embedding model retrieves across languages,
+  but the extractive fallback can only quote text in the document's own language.
 - Scanned PDFs need OCR, which is not included.
 - The evaluation set is small (30 questions) and authored against the demo documents.
 
