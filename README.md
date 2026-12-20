@@ -36,7 +36,7 @@ No OpenAI key is used anywhere. Pinecone stores **text**, not vectors: the app c
   plus an expandable "retrieved chunks" panel, so an answer can always be audited.
 - **Refuses when the answer is not in the documents** (no model key needed: the extractive fallback
   has its own relevance gate).
-- **Evaluation page (`/eval`-equivalent tab)**: 30 questions (17 Arabic, 13 English, 2 unanswerable)
+- **Evaluation page (`/eval`-equivalent tab)**: 30 questions (16 Arabic, 14 English, 2 unanswerable)
   scoring retrieval hit rate, hit@1, answer accuracy, citation accuracy, refusal accuracy.
 - **Demo data**: 7 generated documents (5 Arabic, 2 English — work regulation, tenancy contract,
   privacy policy, SLA, security policy, software services agreement, NDA).
@@ -112,7 +112,7 @@ MongoDB database, using the extractive answerer (no model key configured):
 | Citation accuracy | 93.3% |
 | Refusal accuracy | 100% |
 
-The evaluation page in the app always shows the numbers of the last run it actually performed.
+The set is 16 Arabic and 14 English questions. The evaluation page in the app always shows the numbers of the last run it actually performed.
 
 **Cross-lingual retrieval (measured, not assumed).** The English question *"What is the monthly rent
 of the apartment?"* retrieves the correct Arabic lease chunk from the Arabic document — the
